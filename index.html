@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#1e3a5f">
+  <meta name="description" content="منصة دكتور مصطفى للبحث العلمي — تطبيق محلي بالكامل لتجميع أدوات ومصادر البحث العلمي وتوليد توثيق APA 7 وإدارة الدراسات السابقة.">
+  <title>منصة دكتور مصطفى للبحث العلمي | Dr. Mustafa Research Hub</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e3a5f'/%3E%3Cpath d='M32 14L9 25l23 11 23-11-23-11z' fill='%23ffffff'/%3E%3Cpath d='M17 30v12c0 5 7 9 15 9s15-4 15-9V30l-15 7-15-7z' fill='%2338bdf8'/%3E%3Cpath d='M53 27v16' stroke='%23fbbf24' stroke-width='2.5' stroke-linecap='round'/%3E%3Ccircle cx='53' cy='45' r='2.5' fill='%23fbbf24'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('academic_hub_v1_theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.setAttribute('data-theme', saved);
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        } else {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">انتقل إلى المحتوى الرئيسي</a>
+
+  <header class="app-header">
+    <div class="header-inner container">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="40" height="40" fill="none">
+            <rect width="64" height="64" rx="14" fill="currentColor" fill-opacity="0.14"/>
+            <path d="M32 14L9 25l23 11 23-11-23-11z" fill="currentColor"/>
+            <path d="M17 30v12c0 5 7 9 15 9s15-4 15-9V30l-15 7-15-7z" fill="#0d9488"/>
+            <path d="M53 27v16" stroke="#d97706" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="53" cy="45" r="2.6" fill="#d97706"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>منصة دكتور مصطفى للبحث العلمي</h1>
+          <p class="brand-sub">
+            <span lang="en" dir="ltr">Dr. Mustafa Research Hub</span>
+            <span class="badge badge-local" title="تُحفظ جميع بياناتك محليًا في متصفحك فقط دون رفعها لأي خادم">
+              <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              محلي 100%
+            </span>
+          </p>
+        </div>
+      </div>
+
+      <div class="header-actions" role="toolbar" aria-label="إجراءات المنصة">
+        <button type="button" id="btn-install-pwa" class="btn btn-outline btn-sm" hidden>
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>تثبيت التطبيق</span>
+        </button>
+
+        <button type="button" id="btn-export-json" class="btn btn-outline btn-sm" title="تنزيل نسخة احتياطية كاملة بصيغة JSON">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>نسخ احتياطي</span>
+        </button>
+
+        <button type="button" id="btn-import-json" class="btn btn-outline btn-sm" title="استعادة البيانات من ملف JSON احتياطي">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>استعادة البيانات</span>
+        </button>
+        <input type="file" id="import-file-input" accept=".json,application/json" hidden aria-label="اختر ملف النسخ الاحتياطي JSON">
+
+        <button type="button" id="btn-theme-toggle" class="btn btn-icon" aria-label="تبديل الوضع الليلي والنهاري" aria-pressed="false" title="تبديل الوضع الليلي / النهاري">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <nav class="primary-nav" aria-label="أقسام المنصة">
+      <div class="container nav-scroll scroller">
+        <a href="#section-search" class="nav-link is-active" data-nav="section-search" aria-current="page">
+          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span>البحث الموحّد</span>
+        </a>
+        <a href="#section-tools" class="nav-link" data-nav="section-tools">
+          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>مكتبة الأدوات</span>
+        </a>
+        <a href="#section-citation" class="nav-link" data-nav="section-citation">
+          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+          <span>مولّد APA 7</span>
+        </a>
+        <a href="#section-vault" class="nav-link" data-nav="section-vault">
+          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          <span>خزنة الدراسات</span>
+        </a>
+        <a href="#section-glossary" class="nav-link" data-nav="section-glossary">
+          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>
+          <span>قاموس المصطلحات</span>
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content" class="container main-layout">
+    <!-- Quick Summary Stats -->
+    <section class="stats-grid" aria-label="ملخص بياناتك المحلية">
+      <div class="stat-card">
+        <span class="stat-icon stat-icon-primary" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        </span>
+        <div>
+          <p class="stat-value" id="stat-studies">0</p>
+          <p class="stat-label">دراسات محفوظة</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon stat-icon-accent" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        </span>
+        <div>
+          <p class="stat-value" id="stat-tools">0</p>
+          <p class="stat-label">أدوات بحثية</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon stat-icon-amber" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </span>
+        <div>
+          <p class="stat-value" id="stat-pinned">0</p>
+          <p class="stat-label">أدوات مثبّتة</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon stat-icon-indigo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>
+        </span>
+        <div>
+          <p class="stat-value" id="stat-terms">0</p>
+          <p class="stat-label">مصطلحات مسجّلة</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Demo Notice Banner (auto-hidden once demo rows are deleted) -->
+    <div id="demo-banner" class="alert-banner alert-info" role="region" aria-label="تنبيه البيانات التوضيحية" hidden>
+      <div class="alert-content">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <p>تحتوي الخزنة والقاموس على بيانات تجريبية موسومة بعلامة <strong>«مثال توضيحي»</strong> فقط لمساعدتك على استعراض الواجهة وتجربة التصدير. لا تتضمن أي مراجع أو دراسات حقيقية وهمية.</p>
+      </div>
+      <button type="button" id="btn-clear-demo-global" class="btn btn-danger-soft btn-sm">حذف جميع الأمثلة التوضيحية</button>
+    </div>
+
+    <!-- Module A: Unified Research Launcher -->
+    <section id="section-search" class="panel" aria-labelledby="heading-search">
+      <div class="panel-header">
+        <div>
+          <h2 id="heading-search">شريط البحث الأكاديمي الموحّد</h2>
+          <p class="panel-desc">اكتب كلماتك المفتاحية أو كوّن معادلة منطقية، ثم أطلق البحث مباشرة في قواعد البيانات العربية والعالمية الموثقة.</p>
+        </div>
+      </div>
+
+      <div class="search-composer">
+        <label for="unified-query" class="visually-hidden">عنوان البحث أو الكلمات المفتاحية</label>
+        <div class="search-input-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" id="unified-query" class="input search-input" placeholder="مثال: الذكاء الاصطناعي في التعليم أو active learning..." autocomplete="off">
+          <button type="button" id="btn-clear-query" class="btn-clear-input" aria-label="مسح حقل البحث" title="مسح البحث">×</button>
+        </div>
+
+        <div class="search-filters">
+          <div class="filter-group year-range">
+            <label for="filter-year-from">من سنة</label>
+            <input type="number" id="filter-year-from" class="input input-sm" placeholder="2018" min="1900" max="2030">
+          </div>
+          <div class="filter-group year-range">
+            <label for="filter-year-to">إلى سنة</label>
+            <input type="number" id="filter-year-to" class="input input-sm" placeholder="2026" min="1900" max="2030">
+          </div>
+          <label class="checkbox-pill">
+            <input type="checkbox" id="filter-pdf">
+            <span>ملفات PDF فقط</span>
+          </label>
+          <label class="checkbox-pill">
+            <input type="checkbox" id="filter-exact">
+            <span>بحث دقيق بين علامتي تنصيص "…"</span>
+          </label>
+        </div>
+
+        <!-- Boolean Query Builder -->
+        <details class="boolean-builder" id="boolean-builder">
+          <summary>
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            <span>أداة بناء معادلات البحث المنطقية (Boolean Query Builder)</span>
+          </summary>
+          <div class="boolean-body">
+            <div class="bool-chips" aria-label="إدراج معامل منطقي سريع">
+              <span class="helper-label">إدراج سريع:</span>
+              <button type="button" class="chip-btn" data-insert=" AND ">AND (و)</button>
+              <button type="button" class="chip-btn" data-insert=" OR ">OR (أو)</button>
+              <button type="button" class="chip-btn" data-insert=" NOT ">NOT (استبعاد)</button>
+              <button type="button" class="chip-btn" data-wrap-quotes="true">"عبارة دقيقة"</button>
+              <button type="button" class="chip-btn" data-insert=" ( ) ">( أقواس )</button>
+            </div>
+
+            <div class="bool-row-builder">
+              <select id="bool-operator" class="input input-sm" aria-label="المعامل المنطقي">
+                <option value="AND">AND (يجب أن يحتوي)</option>
+                <option value="OR">OR (أحد المصطلحين)</option>
+                <option value="NOT">NOT (استبعاد المصطلح)</option>
+              </select>
+              <input type="text" id="bool-term" class="input input-sm" placeholder="اكتب المصطلح لإضافته للمعادلة...">
+              <label class="checkbox-inline">
+                <input type="checkbox" id="bool-exact-term">
+                <span>تنصيص دقيق</span>
+              </label>
+              <button type="button" id="btn-bool-add" class="btn btn-primary btn-sm">إضافة للمعادلة</button>
+            </div>
+          </div>
+        </details>
+
+        <!-- Live Query Preview -->
+        <div class="query-preview-box">
+          <div class="query-preview-label">
+            <span>المعادلة النهائية الجاهزة للبحث:</span>
+          </div>
+          <code id="final-query-preview" class="query-code" dir="auto">اكتب كلمات البحث بالأعلى لتظهر المعادلة هنا…</code>
+          <button type="button" id="btn-copy-query" class="btn btn-outline btn-sm">
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span>نسخ المعادلة</span>
+          </button>
+        </div>
+
+        <!-- Quick Launch Buttons -->
+        <div class="launch-groups">
+          <div class="launch-group">
+            <h3 class="launch-title">
+              <span class="dot dot-emerald" aria-hidden="true"></span>
+              المصادر العربية
+            </h3>
+            <div class="launch-grid" id="launch-arabic"></div>
+          </div>
+
+          <div class="launch-group">
+            <h3 class="launch-title">
+              <span class="dot dot-blue" aria-hidden="true"></span>
+              المصادر الأجنبية
+            </h3>
+            <div class="launch-grid" id="launch-foreign"></div>
+          </div>
+        </div>
+        <p class="form-hint">ملاحظة: بعض البوابات (مثل بنك المعرفة المصري EKB) تتطلب تسجيل دخول مسبق قبل عرض النتائج، لذلك يُنسخ نص البحث تلقائيًا إلى الحافظة عند فتحها لتسهيل اللصق الفوري.</p>
+      </div>
+    </section>
+
+    <!-- Module B: Tools Directory -->
+    <section id="section-tools" class="panel" aria-labelledby="heading-tools">
+      <div class="panel-header">
+        <div>
+          <h2 id="heading-tools">مكتبة أدوات البحث العلمي المصنّفة</h2>
+          <p class="panel-desc">دليل تفاعلي لأهم قواعد البيانات وأدوات الذكاء الاصطناعي وإدارة المراجع والتحليل الإحصائي، مع إمكانية التخصيص والتثبيت في المفضلة.</p>
+        </div>
+        <button type="button" id="btn-add-tool" class="btn btn-primary">
+          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>إضافة أداة جديدة</span>
+        </button>
+      </div>
+
+      <div class="toolbar-row">
+        <div class="filter-pills" id="tool-category-filters" role="group" aria-label="تصفية الأدوات حسب الفئة">
+          <button type="button" class="pill-btn is-active" data-category="all">الكل</button>
+          <button type="button" class="pill-btn" data-category="pinned">المفضلة ★</button>
+          <button type="button" class="pill-btn" data-category="databases">قواعد البيانات</button>
+          <button type="button" class="pill-btn" data-category="ai">الذكاء الاصطناعي البحثي</button>
+          <button type="button" class="pill-btn" data-category="references">إدارة المراجع</button>
+          <button type="button" class="pill-btn" data-category="stats">التحليل الإحصائي والاستلال</button>
+        </div>
+        <div class="toolbar-search">
+          <label for="tools-search" class="visually-hidden">بحث في مكتبة الأدوات</label>
+          <input type="search" id="tools-search" class="input input-sm" placeholder="ابحث باسم الأداة أو وصفها...">
+        </div>
+      </div>
+
+      <div id="tools-grid" class="tools-grid"></div>
+      <p id="tools-empty" class="empty-state" hidden>لا توجد أدوات مطابقة للتصفية الحالية.</p>
+    </section>
+
+    <!-- Module C: Verified APA 7 Generator -->
+    <section id="section-citation" class="panel" aria-labelledby="heading-citation">
+      <div class="panel-header">
+        <div>
+          <h2 id="heading-citation">مولّد التوثيق الموثّق بنظام APA 7</h2>
+          <p class="panel-desc">ولّد توثيقًا دقيقًا للمراجع الأجنبية مباشرةً من قاعدة بيانات CrossRef الرسمية عبر رقم DOI، أو للمراجع العربية عبر النموذج المنظم.</p>
+        </div>
+      </div>
+
+      <div class="tabs" id="citation-tabs">
+        <div class="tablist scroller" role="tablist" aria-label="نوع المرجع للتوثيق">
+          <button type="button" role="tab" id="tab-doi" class="tab-btn" aria-selected="true" tabindex="0">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            <span>المراجع الأجنبية (جلب عبر DOI)</span>
+          </button>
+          <button type="button" role="tab" id="tab-arabic" class="tab-btn" aria-selected="false" tabindex="-1">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span>المراجع العربية (نموذج منظم)</span>
+          </button>
+        </div>
+
+        <!-- Foreign DOI Panel -->
+        <div role="tabpanel" id="panel-doi" aria-labelledby="tab-doi" class="tab-panel">
+          <div class="tab-panel-inner">
+            <form id="doi-form" class="doi-form" novalidate>
+              <label for="doi-input" class="form-label">أدخل رقم المُعرّف الرقمي للبحث (DOI)</label>
+              <div class="doi-input-row">
+                <input type="text" id="doi-input" class="input" dir="ltr" placeholder="مثال للصيغة: 10.1037/amp0000722 أو https://doi.org/10.xxxx/xxxxx" autocomplete="off" spellcheck="false">
+                <button type="submit" id="btn-fetch-doi" class="btn btn-primary">
+                  <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+                  <span>جلب البيانات وتوليد التوثيق</span>
+                </button>
+              </div>
+              <p class="form-hint">يتصل المتصفح مباشرة بـ <code dir="ltr">https://api.crossref.org/works/{doi}</code> لجلب البيانات الببليوجرافية الحقيقية (المؤلفين، السنة، العنوان، المجلة، المجلد، العدد، الصفحات).</p>
+            </form>
+
+            <div id="doi-status" class="status-box" role="status" aria-live="polite" hidden></div>
+
+            <div id="doi-result" class="citation-result" hidden>
+              <div class="result-meta-grid" id="doi-meta-grid"></div>
+              <div class="citation-output-card">
+                <div class="citation-output-header">
+                  <span class="badge badge-success">تم التحقق عبر CrossRef — APA 7</span>
+                  <span class="text-muted text-sm" id="doi-type-badge"></span>
+                </div>
+                <div id="doi-apa-preview" class="apa-preview" dir="ltr" lang="en"></div>
+                <div class="citation-actions">
+                  <button type="button" id="btn-copy-doi-apa" class="btn btn-primary btn-sm">نسخ التوثيق (مع التنسيق المائل لـ Word)</button>
+                  <button type="button" id="btn-copy-doi-plain" class="btn btn-outline btn-sm">نسخ كنص عادي</button>
+                  <button type="button" id="btn-save-doi-vault" class="btn btn-accent btn-sm">حفظ في خزنة الدراسات</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Arabic Manual Panel -->
+        <div role="tabpanel" id="panel-arabic" aria-labelledby="tab-arabic" class="tab-panel" hidden>
+          <div class="tab-panel-inner">
+            <form id="arabic-cite-form" class="cite-form-grid">
+              <div class="form-field field-full">
+                <label for="ar-source-type" class="form-label">نوع المرجع العربي</label>
+                <select id="ar-source-type" class="input">
+                  <option value="article">مقال في مجلة علمية محكمة</option>
+                  <option value="thesis">رسالة جامعية (ماجستير / دكتوراه)</option>
+                  <option value="book">كتاب أو مرجع علمي</option>
+                </select>
+              </div>
+
+              <div class="form-field field-span-2">
+                <label for="ar-author" class="form-label">المؤلف / المؤلفون <span class="req">*</span></label>
+                <input type="text" id="ar-author" class="input" placeholder="مثال: اللقب، الاسم الأول (افصل بين عدة مؤلفين بفاصلة منقوطة ؛)">
+              </div>
+
+              <div class="form-field">
+                <label for="ar-year" class="form-label">سنة النشر</label>
+                <input type="text" id="ar-year" class="input" placeholder="مثال: 2024 (أو اتركه فارغًا لـ د.ت.)">
+              </div>
+
+              <div class="form-field field-full">
+                <label for="ar-title" class="form-label">عنوان البحث / الرسالة / الكتاب <span class="req">*</span></label>
+                <input type="text" id="ar-title" class="input" placeholder="اكتب العنوان الكامل للدراسة كما ورد في المصدر الأصلي">
+              </div>
+
+              <div class="form-field field-span-2">
+                <label for="ar-container" id="ar-container-label" class="form-label">اسم المجلة العلمية</label>
+                <input type="text" id="ar-container" class="input" placeholder="مثال: المجلة العربية للعلوم التربوية">
+              </div>
+
+              <div class="form-field" id="ar-degree-wrap" hidden>
+                <label for="ar-degree" class="form-label">الدرجة العلمية</label>
+                <select id="ar-degree" class="input">
+                  <option value="رسالة ماجستير غير منشورة">رسالة ماجستير غير منشورة</option>
+                  <option value="أطروحة دكتوراه غير منشورة">أطروحة دكتوراه غير منشورة</option>
+                  <option value="رسالة ماجستير">رسالة ماجستير</option>
+                  <option value="أطروحة دكتوراه">أطروحة دكتوراه</option>
+                </select>
+              </div>
+
+              <div class="form-field" id="ar-volume-wrap">
+                <label for="ar-volume" class="form-label">المجلد</label>
+                <input type="text" id="ar-volume" class="input" placeholder="مثال: 12">
+              </div>
+
+              <div class="form-field" id="ar-issue-wrap">
+                <label for="ar-issue" class="form-label">العدد</label>
+                <input type="text" id="ar-issue" class="input" placeholder="مثال: 3">
+              </div>
+
+              <div class="form-field" id="ar-pages-wrap">
+                <label for="ar-pages" class="form-label">الصفحات</label>
+                <input type="text" id="ar-pages" class="input" placeholder="مثال: 45-78">
+              </div>
+
+              <div class="form-field field-span-2">
+                <label for="ar-url" class="form-label">الرابط أو الـ DOI (اختياري)</label>
+                <input type="url" id="ar-url" class="input" dir="ltr" placeholder="https://...">
+              </div>
+            </form>
+
+            <div class="citation-output-card">
+              <div class="citation-output-header">
+                <span class="badge badge-primary">معاينة التوثيق العربي — APA 7</span>
+              </div>
+              <div id="ar-apa-preview" class="apa-preview apa-preview-ar" dir="rtl">املأ بيانات المؤلف والعنوان بالأعلى لتوليد التوثيق تلقائيًا.</div>
+              <div class="citation-actions">
+                <button type="button" id="btn-copy-ar-apa" class="btn btn-primary btn-sm">نسخ التوثيق (مع التنسيق لـ Word)</button>
+                <button type="button" id="btn-copy-ar-plain" class="btn btn-outline btn-sm">نسخ كنص عادي</button>
+                <button type="button" id="btn-save-ar-vault" class="btn btn-accent btn-sm">حفظ في خزنة الدراسات</button>
+                <button type="button" id="btn-reset-ar-form" class="btn btn-ghost btn-sm">تفريغ النموذج</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Module D: My Research Vault -->
+    <section id="section-vault" class="panel" aria-labelledby="heading-vault">
+      <div class="panel-header">
+        <div>
+          <h2 id="heading-vault">خزنة الدراسات السابقة</h2>
+          <p class="panel-desc">احفظ الدراسات التي تجمعها مع توثيقها الكامل وملاحظاتك البحثية ووسوم المشاريع، وصدّرها إلى Excel بصيغة CSV سليمة للعربية.</p>
+        </div>
+        <div class="header-btn-group">
+          <button type="button" id="btn-export-csv" class="btn btn-accent">
+            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/></svg>
+            <span>تصدير إلى Excel (CSV)</span>
+          </button>
+          <button type="button" id="btn-add-study" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>إضافة دراسة يدويًا</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="vault-filters">
+        <div class="vault-search-wrap">
+          <label for="vault-search" class="visually-hidden">بحث في خزنة الدراسات</label>
+          <input type="search" id="vault-search" class="input input-sm" placeholder="ابحث في العنوان، المؤلف، الملاحظات، أو التوثيق...">
+        </div>
+        <select id="vault-filter-project" class="input input-sm" aria-label="تصفية حسب المشروع أو الوسم">
+          <option value="all">كل المشاريع والوسوم</option>
+        </select>
+        <select id="vault-filter-lang" class="input input-sm" aria-label="تصفية حسب اللغة">
+          <option value="all">كل اللغات</option>
+          <option value="ar">العربية</option>
+          <option value="en">الأجنبية</option>
+        </select>
+        <select id="vault-filter-year" class="input input-sm" aria-label="تصفية حسب السنة">
+          <option value="all">كل السنوات</option>
+        </select>
+        <button type="button" id="btn-reset-vault-filters" class="btn btn-ghost btn-sm">إعادة ضبط</button>
+      </div>
+
+      <div class="vault-meta-bar">
+        <span id="vault-count-label" class="text-sm text-muted">عرض 0 دراسة</span>
+        <button type="button" id="btn-clear-demo-vault" class="btn btn-danger-soft btn-sm" hidden>حذف الأمثلة التوضيحية</button>
+      </div>
+
+      <div tabindex="0" role="region" aria-labelledby="vault-table-caption" class="table-wrapper">
+        <table class="data-table" id="vault-table">
+          <caption id="vault-table-caption" class="visually-hidden">جدول الدراسات السابقة المحفوظة</caption>
+          <thead>
+            <tr>
+              <th scope="col">عنوان الدراسة</th>
+              <th scope="col">المؤلف</th>
+              <th scope="col">السنة</th>
+              <th scope="col">اللغة</th>
+              <th scope="col">الرابط / DOI</th>
+              <th scope="col">التوثيق (APA 7)</th>
+              <th scope="col">ملاحظاتي / ملخصي</th>
+              <th scope="col">المشروع / الوسوم</th>
+              <th scope="col">إجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="vault-tbody"></tbody>
+        </table>
+      </div>
+      <p id="vault-empty" class="empty-state" hidden>لا توجد دراسات مطابقة حاليًا. أضف دراسة من مولّد التوثيق أو عبر زر «إضافة دراسة يدويًا».</p>
+    </section>
+
+    <!-- Module E: Bilingual Keyword Mapper -->
+    <section id="section-glossary" class="panel" aria-labelledby="heading-glossary">
+      <div class="panel-header">
+        <div>
+          <h2 id="heading-glossary">قاموس المصطلحات البحثية</h2>
+          <p class="panel-desc">احفظ المصطلحات العلمية التي تتكرر في بحثك مع مقابلها الإنجليزي الدقيق ومرادفاتها، وانقل أي مصطلح لشريط البحث الموحّد بضغطة واحدة.</p>
+        </div>
+        <div class="header-btn-group">
+          <button type="button" id="btn-clear-demo-glossary" class="btn btn-danger-soft btn-sm" hidden>حذف الأمثلة التوضيحية</button>
+          <button type="button" id="btn-add-term" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>إضافة مصطلح</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="toolbar-row">
+        <div class="toolbar-search toolbar-search-wide">
+          <label for="glossary-search" class="visually-hidden">بحث في قاموس المصطلحات</label>
+          <input type="search" id="glossary-search" class="input input-sm" placeholder="ابحث بالمصطلح العربي، الإنجليزي، أو أحد المرادفات...">
+        </div>
+      </div>
+
+      <div id="glossary-grid" class="glossary-grid"></div>
+      <p id="glossary-empty" class="empty-state" hidden>لا توجد مصطلحات محفوظة مطابقة. أضف مصطلحك الأول لتسهيل البحث ثنائي اللغة.</p>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container footer-inner">
+      <p><strong>منصة دكتور مصطفى للبحث العلمي</strong> — تعمل محليًا بالكامل على جهازك دون إرسال بياناتك لأي خادم خارجي (باستثناء طلب CrossRef عند جلب بيانات DOI).</p>
+      <p class="text-muted text-sm">يُنصح بأخذ نسخة احتياطية (Export JSON) بشكل دوري للاحتفاظ بدراساتك وملاحظاتك.</p>
+    </div>
+  </footer>
+
+  <!-- Dialog: Add/Edit Tool -->
+  <dialog id="tool-dialog" class="modal" closedby="any" aria-labelledby="tool-dialog-title">
+    <div class="modal-surface">
+      <div class="modal-header">
+        <h2 id="tool-dialog-title" class="modal-title">إضافة أداة بحثية</h2>
+        <button type="button" class="btn-icon btn-close-dialog" data-close-dialog="tool-dialog" aria-label="إغلاق">×</button>
+      </div>
+      <form id="tool-form" class="modal-form">
+        <input type="hidden" id="tool-id">
+        <div class="form-field">
+          <label for="tool-name" class="form-label">اسم الأداة <span class="req">*</span></label>
+          <input type="text" id="tool-name" class="input" required autofocus placeholder="مثال: Connected Papers">
+        </div>
+        <div class="form-field">
+          <label for="tool-category" class="form-label">الفئة <span class="req">*</span></label>
+          <select id="tool-category" class="input" required>
+            <option value="databases">قواعد البيانات العربية والأجنبية</option>
+            <option value="ai">أدوات الذكاء الاصطناعي للبحث العلمي</option>
+            <option value="references">أدوات إدارة المراجع والتوثيق</option>
+            <option value="stats">أدوات التحليل الإحصائي وفحص الاستلال</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="tool-url" class="form-label">الرابط الرسمي <span class="req">*</span></label>
+          <input type="url" id="tool-url" class="input" dir="ltr" required placeholder="https://...">
+        </div>
+        <div class="form-field">
+          <label for="tool-desc" class="form-label">وصف مختصر <span class="req">*</span></label>
+          <textarea id="tool-desc" class="input" rows="3" required placeholder="اشرح باختصار فائدة الأداة في البحث العلمي..."></textarea>
+        </div>
+        <label class="checkbox-inline">
+          <input type="checkbox" id="tool-pinned">
+          <span>تثبيت في المفضلة</span>
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" data-close-dialog="tool-dialog">إلغاء</button>
+          <button type="submit" class="btn btn-primary">حفظ الأداة</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Dialog: Add/Edit Study -->
+  <dialog id="study-dialog" class="modal modal-lg" closedby="any" aria-labelledby="study-dialog-title">
+    <div class="modal-surface">
+      <div class="modal-header">
+        <h2 id="study-dialog-title" class="modal-title">إضافة دراسة إلى الخزنة</h2>
+        <button type="button" class="btn-icon btn-close-dialog" data-close-dialog="study-dialog" aria-label="إغلاق">×</button>
+      </div>
+      <form id="study-form" class="modal-form">
+        <input type="hidden" id="study-id">
+        <input type="hidden" id="study-is-demo" value="false">
+        <div class="cite-form-grid">
+          <div class="form-field field-full">
+            <label for="study-title" class="form-label">عنوان الدراسة <span class="req">*</span></label>
+            <input type="text" id="study-title" class="input" required autofocus placeholder="عنوان البحث أو الرسالة أو المقال">
+          </div>
+          <div class="form-field field-span-2">
+            <label for="study-author" class="form-label">المؤلف / المؤلفون <span class="req">*</span></label>
+            <input type="text" id="study-author" class="input" required placeholder="اسم المؤلف أو المؤلفين">
+          </div>
+          <div class="form-field">
+            <label for="study-year" class="form-label">السنة</label>
+            <input type="text" id="study-year" class="input" placeholder="مثال: 2024">
+          </div>
+          <div class="form-field">
+            <label for="study-lang" class="form-label">اللغة</label>
+            <select id="study-lang" class="input">
+              <option value="ar">العربية</option>
+              <option value="en">الأجنبية (إنجليزي/أخرى)</option>
+            </select>
+          </div>
+          <div class="form-field field-span-2">
+            <label for="study-link" class="form-label">الرابط أو DOI</label>
+            <input type="text" id="study-link" class="input" dir="ltr" placeholder="https://doi.org/... أو رابط الدراسة">
+          </div>
+          <div class="form-field field-full">
+            <label for="study-project" class="form-label">اسم المشروع أو الوسوم (افصل بفاصلة)</label>
+            <input type="text" id="study-project" class="input" placeholder="مثال: رسالة الماجستير، الإطار النظري، الذكاء الاصطناعي">
+          </div>
+          <div class="form-field field-full">
+            <label for="study-apa" class="form-label">التوثيق بصيغة APA 7</label>
+            <textarea id="study-apa" class="input" rows="3" placeholder="يمكنك لصق التوثيق هنا أو توليده عبر مولّد APA 7"></textarea>
+          </div>
+          <div class="form-field field-full">
+            <label for="study-notes" class="form-label">ملاحظاتي / ملخصي / أبرز النتائج</label>
+            <textarea id="study-notes" class="input" rows="3" placeholder="اكتب ملخص المنهجية والعينة والنتائج وكيف تفيد دراستك..."></textarea>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" data-close-dialog="study-dialog">إلغاء</button>
+          <button type="submit" class="btn btn-primary">حفظ الدراسة</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Dialog: Add/Edit Glossary Term -->
+  <dialog id="term-dialog" class="modal" closedby="any" aria-labelledby="term-dialog-title">
+    <div class="modal-surface">
+      <div class="modal-header">
+        <h2 id="term-dialog-title" class="modal-title">إضافة مصطلح بحثي</h2>
+        <button type="button" class="btn-icon btn-close-dialog" data-close-dialog="term-dialog" aria-label="إغلاق">×</button>
+      </div>
+      <form id="term-form" class="modal-form">
+        <input type="hidden" id="term-id">
+        <input type="hidden" id="term-is-demo" value="false">
+        <div class="form-field">
+          <label for="term-ar" class="form-label">المصطلح بالعربية <span class="req">*</span></label>
+          <input type="text" id="term-ar" class="input" required autofocus placeholder="مثال: التحول الرقمي">
+        </div>
+        <div class="form-field">
+          <label for="term-en" class="form-label">المقابل الدقيق بالإنجليزية <span class="req">*</span></label>
+          <input type="text" id="term-en" class="input" dir="ltr" required placeholder="e.g., Digital Transformation">
+        </div>
+        <div class="form-field">
+          <label for="term-synonyms" class="form-label">مرادفات البحث (افصل بينها بفاصلة)</label>
+          <textarea id="term-synonyms" class="input" rows="2" placeholder="مثال: digitalization, رقمنة المؤسسات, e-transformation"></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" data-close-dialog="term-dialog">إلغاء</button>
+          <button type="submit" class="btn btn-primary">حفظ المصطلح</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Dialog: Confirm Delete / Generic Confirmation -->
+  <dialog id="confirm-dialog" class="modal modal-sm" aria-labelledby="confirm-dialog-title">
+    <div class="modal-surface">
+      <h2 id="confirm-dialog-title" class="modal-title">تأكيد الإجراء</h2>
+      <p id="confirm-dialog-msg" class="modal-desc"></p>
+      <form method="dialog" class="modal-actions">
+        <button value="cancel" class="btn btn-outline" autofocus>إلغاء</button>
+        <button value="confirm" id="confirm-dialog-ok" class="btn btn-danger">تأكيد الحذف</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Dialog: Import JSON Strategy -->
+  <dialog id="import-dialog" class="modal modal-sm" aria-labelledby="import-dialog-title">
+    <div class="modal-surface">
+      <h2 id="import-dialog-title" class="modal-title">استعادة نسخة احتياطية (JSON)</h2>
+      <p id="import-dialog-summary" class="modal-desc"></p>
+      <form method="dialog" class="modal-actions modal-actions-stack">
+        <button value="merge" class="btn btn-primary">دمج مع البيانات الحالية (آمن)</button>
+        <button value="replace" class="btn btn-danger-soft">استبدال جميع البيانات الحالية</button>
+        <button value="cancel" class="btn btn-outline" autofocus>إلغاء</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
