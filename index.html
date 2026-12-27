@@ -174,6 +174,19 @@
           <button type="button" id="btn-clear-query" class="btn-clear-input" aria-label="مسح حقل البحث" title="مسح البحث">×</button>
         </div>
 
+        <div class="live-search-bar">
+          <button type="button" id="btn-live-search" class="btn btn-primary live-search-btn">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span>ابحث هنا مباشرةً (نتائج فورية)</span>
+          </button>
+          <select id="live-search-source" class="input input-sm live-source-select" aria-label="مصدر البحث الفوري">
+            <option value="both">DOAJ + CrossRef معًا (عربي وأجنبي)</option>
+            <option value="doaj">DOAJ فقط (أبحاث مجانية مع الملخص)</option>
+            <option value="crossref">CrossRef فقط (شامل بـ DOI واستشهادات)</option>
+          </select>
+          <span class="text-sm text-muted">اضغط Enter أو الزر لعرض أبحاث حقيقية وحفظها مباشرةً بتوثيق APA 7.</span>
+        </div>
+
         <div class="search-filters">
           <div class="filter-group year-range">
             <label for="filter-year-from">من سنة</label>
@@ -237,7 +250,32 @@
           </button>
         </div>
 
+        <!-- Live In-App Results Area -->
+        <div id="live-search-section" class="live-results-section" hidden>
+          <div class="live-results-header">
+            <div>
+              <h3 class="live-results-title">نتائج البحث المباشر داخل المنصة</h3>
+              <p id="live-results-meta" class="text-sm text-muted"></p>
+            </div>
+            <div class="live-results-controls">
+              <select id="live-sort" class="input input-sm" aria-label="ترتيب النتائج">
+                <option value="relevance">الترتيب: الأكثر صلة</option>
+                <option value="newest">الترتيب: الأحدث سنة</option>
+                <option value="cited">الترتيب: الأكثر استشهادًا</option>
+              </select>
+              <button type="button" id="btn-clear-live-results" class="btn btn-ghost btn-sm">إخفاء النتائج</button>
+            </div>
+          </div>
+
+          <div id="live-search-status" class="status-box" role="status" aria-live="polite" hidden></div>
+          <div id="live-results-grid" class="live-results-grid"></div>
+          <div class="live-load-more-wrap">
+            <button type="button" id="btn-live-load-more" class="btn btn-outline" hidden>عرض نتائج أكثر</button>
+          </div>
+        </div>
+
         <!-- Quick Launch Buttons -->
+        <p class="launch-section-label">أو افتح نفس البحث مباشرةً في قواعد البيانات الخارجية (تبويب جديد):</p>
         <div class="launch-groups">
           <div class="launch-group">
             <h3 class="launch-title">

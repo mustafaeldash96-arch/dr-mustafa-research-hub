@@ -257,7 +257,18 @@
     lastDoiCitation: null,
     pendingImportData: null,
     confirmCallback: null,
-    deferredInstallPrompt: null
+    deferredInstallPrompt: null,
+    liveSearch: {
+      results: [],
+      query: '',
+      source: 'both',
+      page: 1,
+      yearFrom: '',
+      yearTo: '',
+      pdfOnly: false,
+      totals: { doaj: 0, crossref: 0 },
+      hasMore: false
+    }
   };
 
   /* ------------------------------------------------------------------------
@@ -775,8 +786,462 @@
       }
     });
 
+    document.getElementById('btn-live-search').addEventListener('click', () => runLiveSearch(1, false));
+    queryInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        runLiveSearch(1, false);
+      }
+    });
+    document.getElementById('live-sort').addEventListener('change', () => renderLiveSearchResults());
+    document.getElementById('btn-clear-live-results').addEventListener('click', () => {
+      document.getElementById('live-search-section').hidden = true;
+      state.liveSearch.results = [];
+    });
+    document.getElementById('btn-live-load-more').addEventListener('click', () => {
+      runLiveSearch(state.liveSearch.page + 1, true);
+    });
+
     renderLaunchButtons();
     updateQueryPreview();
+  }
+
+  /* ------------------------------------------------------------------------
+     Live In-App Scholarly Search (DOAJ + CrossRef Public APIs, Zero Key)
+     ------------------------------------------------------------------------ */
+  function showLiveSearchStatus(kind, htmlMessage) {
+    const box = document.getElementById('live-search-status');
+    box.hidden = false;
+    box.className = `status-box status-${kind}`;
+    const prefix = kind === 'loading'
+      ? '<span class="spinner" aria-hidden="true"></span>'
+      : kind === 'error'
+        ? '<span aria-hidden="true">❌</span>'
+        : '<span aria-hidden="true">✅</span>';
+    box.innerHTML = `${prefix}<div>${htmlMessage}</div>`;
+  }
+
+  function buildGenericApa7(paper) {
+    const lang = isLikelyArabic(paper.title) ? 'ar' : 'en';
+    const year = paper.year || (lang === 'ar' ? 'د.ت.' : 'n.d.');
+    const title = paper.title || (lang === 'ar' ? 'بدون عنوان' : 'Untitled');
+    const authors = paper.author || (lang === 'ar' ? 'بدون مؤلف' : 'Unknown Author');
+    const container = paper.container || '';
+    const volume = paper.volume || '';
+    const issue = paper.issue || '';
+    const pages = normalizePages(paper.pages || '');
+    const doiUrl = paper.doi ? `https://doi.org/${paper.doi}` : '';
+    const linkUrl = doiUrl || sanitizeUrl(paper.url || '');
+
+    let plain = '';
+    let html = '';
+
+    if (lang === 'ar') {
+      const aEnd = authors.endsWith('.') ? '' : '.';
+      plain += `${authors}${aEnd} (${year}). ${title}${/[.؟!]$/.test(title) ? '' : '.'}`;
+      html += `${escapeHtml(authors)}${aEnd} (${escapeHtml(year)}). ${escapeHtml(title)}${/[.؟!]$/.test(title) ? '' : '.'}`;
+      if (container) {
+        plain += ` ${container}`;
+        html += ` <em>${escapeHtml(container)}</em>`;
+        if (volume) {
+          plain += `، ${volume}`;
+          html += `، <em>${escapeHtml(volume)}</em>`;
+          if (issue) {
+            plain += `(${issue})`;
+            html += `(${escapeHtml(issue)})`;
+          }
+        }
+        if (pages) {
+          plain += `، ${pages}`;
+          html += `، ${escapeHtml(pages)}`;
+        }
+        plain += '.';
+        html += '.';
+      }
+      if (linkUrl) {
+        plain += ` ${linkUrl}`;
+        html += ` <a href="${escapeHtml(linkUrl)}" dir="ltr" target="_blank" rel="noopener noreferrer">${escapeHtml(linkUrl)}</a>`;
+      }
+    } else {
+      const titleSent = toApaSentenceCase(title);
+      const aEnd = authors.endsWith('.') ? '' : '.';
+      plain += `${authors}${aEnd} (${year}). ${titleSent}${/[.?!]$/.test(titleSent) ? '' : '.'}`;
+      html += `${escapeHtml(authors)}${aEnd} (${escapeHtml(year)}). ${escapeHtml(titleSent)}${/[.?!]$/.test(titleSent) ? '' : '.'}`;
+      if (container) {
+        plain += ` ${container}`;
+        html += ` <em>${escapeHtml(container)}</em>`;
+        if (volume) {
+          plain += `, ${volume}`;
+          html += `, <em>${escapeHtml(volume)}</em>`;
+          if (issue) {
+            plain += `(${issue})`;
+            html += `(${escapeHtml(issue)})`;
+          }
+        }
+        if (pages) {
+          plain += `, ${pages}`;
+          html += `, ${escapeHtml(pages)}`;
+        }
+        plain += '.';
+        html += '.';
+      }
+      if (linkUrl) {
+        plain += ` ${linkUrl}`;
+        html += ` <a href="${escapeHtml(linkUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(linkUrl)}</a>`;
+      }
+    }
+    return { lang, plain: plain.trim(), html: html.trim() };
+  }
+
+  async function fetchDoajArticles(ctx, page, signal) {
+    const cleanQ = ctx.raw.replace(/[()]/g, ' ').trim();
+    const url = `https://doaj.org/api/search/articles/${encodeURIComponent(cleanQ)}?page=${page}&pageSize=8`;
+    const res = await fetch(url, { headers: { Accept: 'application/json' }, signal });
+    if (!res.ok) throw new Error(`DOAJ HTTP ${res.status}`);
+    const data = await res.json();
+    const total = Number(data?.total || 0);
+    const items = (data?.results || []).map((entry) => {
+      const b = entry?.bibjson || {};
+      const title = stripHtmlTags(b.title || '');
+      const authorNames = (b.author || []).map((a) => String(a?.name || '').trim()).filter(Boolean);
+      const isAr = isLikelyArabic(title);
+      const authorStr = authorNames.length <= 1
+        ? (authorNames[0] || '')
+        : isAr
+          ? `${authorNames.slice(0, -1).join('، ')}، و${authorNames[authorNames.length - 1]}`
+          : authorNames.length === 2
+            ? `${authorNames[0]}, & ${authorNames[1]}`
+            : `${authorNames.slice(0, -1).join(', ')}, & ${authorNames[authorNames.length - 1]}`;
+      const doiObj = (b.identifier || []).find((id) => String(id?.type || '').toLowerCase() === 'doi');
+      const doi = doiObj ? cleanDoiInput(doiObj.id) : '';
+      const links = b.link || [];
+      const pdfLinkObj = links.find((l) => /pdf/i.test(String(l?.content_type || '')) || /\.pdf(\?|$)/i.test(String(l?.url || '')));
+      const anyLinkObj = pdfLinkObj || links[0];
+      const pages = b.start_page ? (b.end_page ? `${b.start_page}-${b.end_page}` : String(b.start_page)) : '';
+      const rawYear = String(b.year || '').trim();
+      const paper = {
+        id: `doaj-${entry?.id || uid('p')}`,
+        source: 'DOAJ',
+        title,
+        author: authorStr,
+        year: rawYear,
+        container: stripHtmlTags(b.journal?.title || ''),
+        volume: String(b.journal?.volume || '').trim(),
+        issue: String(b.journal?.number || '').trim(),
+        pages,
+        doi,
+        url: sanitizeUrl(anyLinkObj?.url || (doi ? `https://doi.org/${doi}` : '')),
+        pdfUrl: sanitizeUrl(pdfLinkObj?.url || ''),
+        hasFullText: Boolean(anyLinkObj?.url),
+        abstract: stripHtmlTags(b.abstract || ''),
+        citedBy: null
+      };
+      const apa = buildGenericApa7(paper);
+      return { ...paper, lang: apa.lang, apaPlain: apa.plain, apaHtml: apa.html };
+    }).filter((p) => {
+      if (!p.title) return false;
+      const y = Number(p.year);
+      if (ctx.yearFrom && y && y < Number(ctx.yearFrom)) return false;
+      if (ctx.yearTo && y && y > Number(ctx.yearTo)) return false;
+      return true;
+    });
+    return { items, total, hasMore: page * 8 < total };
+  }
+
+  async function fetchCrossRefArticles(ctx, page, signal) {
+    const rows = 8;
+    const offset = (page - 1) * rows;
+    const params = new URLSearchParams({
+      query: ctx.query,
+      rows: String(rows),
+      offset: String(offset)
+    });
+    const filters = [];
+    if (ctx.yearFrom) filters.push(`from-pub-date:${ctx.yearFrom}`);
+    if (ctx.yearTo) filters.push(`until-pub-date:${ctx.yearTo}`);
+    if (filters.length) params.set('filter', filters.join(','));
+
+    const url = `https://api.crossref.org/works?${params.toString()}`;
+    const res = await fetch(url, { headers: { Accept: 'application/json' }, signal });
+    if (!res.ok) throw new Error(`CrossRef HTTP ${res.status}`);
+    const data = await res.json();
+    const total = Number(data?.message?.['total-results'] || 0);
+    const items = (data?.message?.items || []).map((work) => {
+      const doi = cleanDoiInput(work.DOI || '');
+      const titleRaw = Array.isArray(work.title) ? work.title[0] : work.title;
+      const isAr = isLikelyArabic(titleRaw);
+      const apaCross = buildApa7FromCrossRef(work, doi);
+      const links = Array.isArray(work.link) ? work.link : [];
+      const pdfObj = links.find((l) => /pdf/i.test(String(l?.['content-type'] || '')) && l?.URL);
+      const cited = Number(work['is-referenced-by-count']);
+      const paper = {
+        id: `cr-${doi || uid('p')}`,
+        source: 'CrossRef',
+        title: apaCross.title,
+        author: isAr ? apaCross.author.replace(/,\s*&\s*/g, '، و').replace(/,\s*/g, '، ') : apaCross.author,
+        year: apaCross.year === 'n.d.' ? '' : apaCross.year,
+        container: apaCross.container === '—' ? '' : apaCross.container,
+        volume: apaCross.volume === '—' ? '' : apaCross.volume,
+        issue: apaCross.issue === '—' ? '' : apaCross.issue,
+        pages: apaCross.pages === '—' ? '' : apaCross.pages,
+        doi,
+        url: doi ? `https://doi.org/${doi}` : sanitizeUrl(work.URL || ''),
+        pdfUrl: sanitizeUrl(pdfObj?.URL || ''),
+        hasFullText: Boolean(pdfObj?.URL),
+        abstract: stripHtmlTags(work.abstract || ''),
+        citedBy: Number.isFinite(cited) ? cited : null,
+        lang: isAr ? 'ar' : 'en',
+        apaPlain: apaCross.plain,
+        apaHtml: apaCross.html
+      };
+      if (isAr) {
+        const arApa = buildGenericApa7(paper);
+        paper.apaPlain = arApa.plain;
+        paper.apaHtml = arApa.html;
+      }
+      return paper;
+    }).filter((p) => Boolean(p.title));
+    return { items, total, hasMore: offset + rows < total };
+  }
+
+  function mergeAndDedupePapers(existing, incoming) {
+    const seen = new Set();
+    const keyOf = (p) => {
+      if (p.doi) return `doi:${p.doi.toLowerCase()}`;
+      return `t:${String(p.title || '').toLowerCase().replace(/[\s\p{P}]+/gu, ' ').trim()}`;
+    };
+    const out = [];
+    [...existing, ...incoming].forEach((p) => {
+      const k = keyOf(p);
+      if (seen.has(k)) return;
+      seen.add(k);
+      out.push(p);
+    });
+    return out;
+  }
+
+  function isPaperSavedInVault(paper) {
+    const doiLower = paper.doi ? paper.doi.toLowerCase() : '';
+    const titleLower = String(paper.title || '').trim().toLowerCase();
+    return state.studies.some((s) => {
+      if (doiLower && String(s.link || '').toLowerCase().includes(doiLower)) return true;
+      return titleLower && String(s.title || '').trim().toLowerCase() === titleLower;
+    });
+  }
+
+  function renderLiveSearchResults() {
+    const grid = document.getElementById('live-results-grid');
+    const meta = document.getElementById('live-results-meta');
+    const loadMoreBtn = document.getElementById('btn-live-load-more');
+    const sortMode = document.getElementById('live-sort').value;
+
+    let list = [...state.liveSearch.results];
+    if (state.liveSearch.pdfOnly) {
+      const withPdf = list.filter((p) => p.pdfUrl || p.source === 'DOAJ');
+      if (withPdf.length > 0) list = withPdf;
+    }
+
+    if (sortMode === 'newest') {
+      list.sort((a, b) => (Number(b.year) || 0) - (Number(a.year) || 0));
+    } else if (sortMode === 'cited') {
+      list.sort((a, b) => (b.citedBy ?? -1) - (a.citedBy ?? -1));
+    }
+
+    const parts = [`عرض ${list.length} دراسة`];
+    if (state.liveSearch.totals.doaj > 0) parts.push(`DOAJ: ${state.liveSearch.totals.doaj.toLocaleString('en-US')}`);
+    if (state.liveSearch.totals.crossref > 0) parts.push(`CrossRef: ${state.liveSearch.totals.crossref.toLocaleString('en-US')}`);
+    meta.textContent = parts.join('  •  ');
+
+    grid.innerHTML = '';
+    loadMoreBtn.hidden = !state.liveSearch.hasMore;
+
+    list.forEach((p) => {
+      const saved = isPaperSavedInVault(p);
+      const card = document.createElement('article');
+      card.className = 'paper-card';
+      const safeLink = sanitizeUrl(p.url || '');
+      const safePdf = sanitizeUrl(p.pdfUrl || '');
+      const dirAttr = p.lang === 'ar' ? 'rtl' : 'ltr';
+      const abstractShort = p.abstract ? p.abstract.slice(0, 600) + (p.abstract.length > 600 ? '…' : '') : '';
+
+      card.innerHTML = `
+        <div class="paper-badges">
+          <span class="badge ${p.source === 'DOAJ' ? 'badge-local' : 'badge-primary'}">${escapeHtml(p.source === 'DOAJ' ? 'DOAJ مجاني' : 'CrossRef DOI')}</span>
+          <span class="badge ${p.lang === 'ar' ? 'badge-indigo' : 'badge-tag'}">${p.lang === 'ar' ? 'عربي' : 'إنجليزي'}</span>
+          ${p.year ? `<span class="badge badge-tag">${escapeHtml(p.year)}</span>` : ''}
+          ${p.citedBy !== null ? `<span class="badge badge-amber">استشهادات: ${escapeHtml(p.citedBy)}</span>` : ''}
+          ${safePdf ? '<span class="badge badge-success">PDF مباشر</span>' : (p.source === 'DOAJ' && safeLink ? '<span class="badge badge-success">نص كامل مجاني</span>' : '')}
+        </div>
+        <h4 class="paper-title" dir="${dirAttr}">
+          ${safeLink ? `<a href="${escapeHtml(safeLink)}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.title)}</a>` : escapeHtml(p.title)}
+        </h4>
+        <div class="paper-meta" dir="${dirAttr}">
+          ${p.author ? `<div>${escapeHtml(p.author)}</div>` : ''}
+          ${p.container ? `<div class="paper-journal">${escapeHtml(p.container)}${p.volume ? `, ${escapeHtml(p.volume)}` : ''}${p.issue ? `(${escapeHtml(p.issue)})` : ''}${p.pages ? `, ${escapeHtml(p.pages)}` : ''}</div>` : ''}
+        </div>
+        ${abstractShort ? `<details class="paper-abstract"><summary>عرض الملخص</summary><p dir="${dirAttr}">${escapeHtml(abstractShort)}</p></details>` : ''}
+        <div class="paper-actions">
+          <button type="button" class="btn ${saved ? 'btn-outline' : 'btn-accent'} btn-xs btn-save-live-paper" data-id="${escapeHtml(p.id)}" ${saved ? 'disabled' : ''}>
+            ${saved ? '✓ محفوظة بالخزنة' : 'حفظ في خزنة الدراسات'}
+          </button>
+          <button type="button" class="btn btn-outline btn-xs btn-copy-live-apa" data-id="${escapeHtml(p.id)}">نسخ APA 7</button>
+          ${safePdf ? `<a href="${escapeHtml(safePdf)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-xs">فتح PDF ↗</a>` : (safeLink ? `<a href="${escapeHtml(safeLink)}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-xs">فتح المقال ↗</a>` : '')}
+          ${p.doi ? `<button type="button" class="btn btn-ghost btn-xs btn-verify-live-doi" data-doi="${escapeHtml(p.doi)}">توثيق DOI</button>` : ''}
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+
+    grid.querySelectorAll('.btn-save-live-paper').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const paper = state.liveSearch.results.find((item) => item.id === btn.dataset.id);
+        if (!paper || isPaperSavedInVault(paper)) return;
+        const notesText = paper.abstract ? `ملخص: ${paper.abstract.slice(0, 320)}${paper.abstract.length > 320 ? '…' : ''}` : '';
+        state.studies.unshift({
+          id: uid('study'),
+          title: paper.title,
+          author: paper.author || (paper.lang === 'ar' ? 'بدون مؤلف' : 'Unknown Author'),
+          year: paper.year || '',
+          lang: paper.lang,
+          link: paper.doi ? `https://doi.org/${paper.doi}` : (paper.url || ''),
+          apa: paper.apaPlain,
+          apaHtml: paper.apaHtml,
+          notes: notesText,
+          project: state.liveSearch.query || 'بحث مباشر',
+          isDemo: false
+        });
+        writeStorage(STORAGE_KEYS.studies, state.studies);
+        renderVaultFilters();
+        renderVault();
+        updateDashboardStats();
+        btn.disabled = true;
+        btn.className = 'btn btn-outline btn-xs btn-save-live-paper';
+        btn.textContent = '✓ محفوظة بالخزنة';
+        showToast('تم حفظ الدراسة بتوثيق APA 7 في خزنة الدراسات.', 'success');
+      });
+    });
+
+    grid.querySelectorAll('.btn-copy-live-apa').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const paper = state.liveSearch.results.find((item) => item.id === btn.dataset.id);
+        if (!paper) return;
+        const ok = await copyToClipboard(paper.apaPlain, paper.apaHtml);
+        showToast(ok ? 'تم نسخ توثيق APA 7 مع التنسيق المائل.' : 'تعذّر النسخ.', ok ? 'success' : 'error');
+      });
+    });
+
+    grid.querySelectorAll('.btn-verify-live-doi').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const doiTab = document.getElementById('tab-doi');
+        if (doiTab) doiTab.click();
+        const doiInput = document.getElementById('doi-input');
+        doiInput.value = btn.dataset.doi;
+        document.getElementById('section-citation').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setTimeout(() => document.getElementById('doi-form').requestSubmit(), 280);
+      });
+    });
+  }
+
+  async function runLiveSearch(page = 1, append = false) {
+    const ctx = getSearchContext();
+    if (!ctx.raw) {
+      showToast('اكتب عنوان البحث أو الكلمات المفتاحية أولًا.', 'error');
+      document.getElementById('unified-query').focus();
+      return;
+    }
+    if (ctx.yearFrom && ctx.yearTo && Number(ctx.yearFrom) > Number(ctx.yearTo)) {
+      showToast('تنبيه: قيمة «من سنة» أكبر من «إلى سنة».', 'error');
+      document.getElementById('filter-year-from').focus();
+      return;
+    }
+
+    const source = document.getElementById('live-search-source').value;
+    const section = document.getElementById('live-search-section');
+    const searchBtn = document.getElementById('btn-live-search');
+    const loadMoreBtn = document.getElementById('btn-live-load-more');
+    section.hidden = false;
+
+    if (typeof navigator.onLine === 'boolean' && !navigator.onLine) {
+      showLiveSearchStatus('error', 'لا يوجد اتصال بالإنترنت حاليًا. أعد المحاولة عند عودة الاتصال.');
+      return;
+    }
+
+    if (!append) {
+      state.liveSearch.results = [];
+      state.liveSearch.totals = { doaj: 0, crossref: 0 };
+      document.getElementById('live-results-grid').innerHTML = '';
+      document.getElementById('live-results-meta').textContent = '';
+      loadMoreBtn.hidden = true;
+    }
+    state.liveSearch.query = ctx.raw;
+    state.liveSearch.source = source;
+    state.liveSearch.page = page;
+    state.liveSearch.yearFrom = ctx.yearFrom;
+    state.liveSearch.yearTo = ctx.yearTo;
+    state.liveSearch.pdfOnly = ctx.pdf;
+
+    searchBtn.disabled = true;
+    loadMoreBtn.disabled = true;
+    showLiveSearchStatus('loading', `جاري البحث المباشر عن «${escapeHtml(ctx.raw)}» في المصادر الأكاديمية المفتوحة…`);
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 16000);
+
+    try {
+      const tasks = [];
+      if (source === 'both' || source === 'doaj') {
+        tasks.push(fetchDoajArticles(ctx, page, controller.signal).then((r) => ({ source: 'doaj', ...r })));
+      }
+      if (source === 'both' || source === 'crossref') {
+        tasks.push(fetchCrossRefArticles(ctx, page, controller.signal).then((r) => ({ source: 'crossref', ...r })));
+      }
+
+      const settled = await Promise.allSettled(tasks);
+      clearTimeout(timeoutId);
+
+      const newItems = [];
+      const errors = [];
+      let anyMore = false;
+
+      settled.forEach((res) => {
+        if (res.status === 'fulfilled') {
+          state.liveSearch.totals[res.value.source] = res.value.total;
+          newItems.push(...res.value.items);
+          if (res.value.hasMore) anyMore = true;
+        } else {
+          errors.push(res.reason?.message || 'تعذّر الاتصال بأحد المصادر');
+        }
+      });
+
+      state.liveSearch.results = append
+        ? mergeAndDedupePapers(state.liveSearch.results, newItems)
+        : mergeAndDedupePapers([], newItems);
+      state.liveSearch.hasMore = anyMore;
+
+      renderLiveSearchResults();
+
+      if (state.liveSearch.results.length === 0) {
+        if (errors.length === tasks.length) {
+          showLiveSearchStatus('error', 'تعذّر الاتصال بقواعد البيانات حاليًا. تحقّق من الإنترنت أو جرّب أزرار البحث الخارجية بالأسفل.');
+        } else {
+          showLiveSearchStatus('error', 'لم نجد أبحاثًا مطابقة بهذه الصيغة. جرّب كلمات أقصر أو ابحث بالإنجليزية، أو وسّع نطاق السنوات.');
+        }
+      } else if (errors.length > 0) {
+        showLiveSearchStatus('success', `تم عرض نتائج حقيقية بنجاح (${errors.length} مصدر لم يستجب مؤقتًا).`);
+      } else {
+        document.getElementById('live-search-status').hidden = true;
+      }
+
+      if (!append) {
+        section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    } catch {
+      clearTimeout(timeoutId);
+      showLiveSearchStatus('error', 'انتهت مهلة الاتصال أو تعذّر الوصول للإنترنت. أعد المحاولة أو استخدم أزرار الفتح الخارجي.');
+    } finally {
+      searchBtn.disabled = false;
+      loadMoreBtn.disabled = false;
+    }
   }
 
   function transferToUnifiedSearch(termText) {

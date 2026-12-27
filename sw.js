@@ -1,5 +1,5 @@
 /* Minimal Network-First Offline-Fallback Service Worker for localhost PWA install */
-const CACHE_NAME = 'academic-research-hub-v3';
+const CACHE_NAME = 'academic-research-hub-v5';
 const ASSETS = [
   './',
   './index.html',
